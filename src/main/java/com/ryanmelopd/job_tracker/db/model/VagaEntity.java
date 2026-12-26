@@ -22,7 +22,6 @@ import java.time.LocalDate;
 @Setter
 @Getter
 @Builder
-@Valid
 public class VagaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

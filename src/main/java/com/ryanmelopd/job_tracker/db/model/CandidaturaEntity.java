@@ -15,7 +15,6 @@ import java.time.LocalDate;
 @Setter
 @Getter
 @Builder
-@Valid
 public class CandidaturaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
