@@ -6,13 +6,9 @@ spring:
     hibernate:
       ddl-auto: update
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:jobtracker}?createDatabaseIfNotExist=true
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:jobtracker}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
 server:
   port: 8080
-
-
-
-
