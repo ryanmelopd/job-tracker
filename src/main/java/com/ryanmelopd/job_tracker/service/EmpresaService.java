@@ -2,6 +2,7 @@ package com.ryanmelopd.job_tracker.service;
 
 import com.ryanmelopd.job_tracker.db.model.EmpresaEntity;
 import com.ryanmelopd.job_tracker.db.repository.EmpresaRepository;
+import com.ryanmelopd.job_tracker.db.repository.VagaRepository;
 import com.ryanmelopd.job_tracker.dto.request.EmpresaRequestDto;
 import com.ryanmelopd.job_tracker.dto.response.EmpresaResponseDto;
 import com.ryanmelopd.job_tracker.dto.response.VagaResponseDto;
@@ -15,6 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EmpresaService {
     private final EmpresaRepository empresaRepository;
+    private final VagaRepository  vagaRepository;
 
     public EmpresaResponseDto registrar(EmpresaRequestDto empresaRequestDto) {
         EmpresaEntity empresa = EmpresaEntity.builder()
@@ -57,6 +59,13 @@ public class EmpresaService {
     }
 
     public List<VagaResponseDto> listarVagas(Long id) {
+        if (!vagaRepository.existsById(id)) {
+            throw new EntidadeNaoEncontradaException("Empresa não encontrada");
+        }
 
+        return vagaRepository.findByEmpresaId(id)
+                .stream()
+                .map(VagaResponseDto::fromEntity)
+                .toList();
     }
 }
