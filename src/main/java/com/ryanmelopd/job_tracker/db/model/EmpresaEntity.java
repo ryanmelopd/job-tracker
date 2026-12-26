@@ -1,12 +1,10 @@
 package com.ryanmelopd.job_tracker.db.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.List;
 
@@ -16,13 +14,15 @@ import java.util.List;
 @AllArgsConstructor
 @Setter
 @Getter
+@Builder
+@Valid
 public class EmpresaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @NotBlank
     private String nome;
-    @NotBlank
+    @NotBlank @Column(unique = true)
     private String cnpj;
     @NotBlank @Email
     private String email;
