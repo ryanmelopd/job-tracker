@@ -7,6 +7,7 @@ import com.ryanmelopd.job_tracker.dto.request.EmpresaRequestDto;
 import com.ryanmelopd.job_tracker.dto.response.EmpresaResponseDto;
 import com.ryanmelopd.job_tracker.dto.response.VagaResponseDto;
 import com.ryanmelopd.job_tracker.exception.EntidadeNaoEncontradaException;
+import com.ryanmelopd.job_tracker.exception.RegraDeNegocioException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,10 @@ public class EmpresaService {
     private final VagaRepository  vagaRepository;
 
     public EmpresaResponseDto registrar(EmpresaRequestDto empresaRequestDto) {
+        if (empresaRepository.existsByCnpj(empresaRequestDto.cnpj())) {
+            throw new RegraDeNegocioException("CNPJ já cadastrado");
+        }
+
         EmpresaEntity empresa = EmpresaEntity.builder()
                 .nome(empresaRequestDto.nome())
                 .cnpj(empresaRequestDto.cnpj())
@@ -30,19 +35,26 @@ public class EmpresaService {
 
         EmpresaEntity salva = empresaRepository.save(empresa);
 
-        return EmpresaResponseDto.fromEntity(empresa);
+        return EmpresaResponseDto.fromEntity(salva);
     }
 
-    public List<EmpresaEntity> listarTodas() {
-        return empresaRepository.findAll();
+    public List<EmpresaResponseDto> listarTodas() {
+        return empresaRepository.findAll()
+                .stream()
+                .map(EmpresaResponseDto::fromEntity)
+                .toList();
     }
 
-    public EmpresaEntity buscarPorId(Long id) {
-        return empresaRepository.findById(id).orElseThrow(() -> new EntidadeNaoEncontradaException("Entidade não encontrada"));
+    public EmpresaResponseDto buscarPorId(Long id) {
+        return EmpresaResponseDto.fromEntity(buscarEntidade(id));
     }
 
     public void atualizar(Long id, EmpresaRequestDto empresaRequestDto) {
-        EmpresaEntity empresa = empresaRepository.findById(id).orElseThrow(() -> new EntidadeNaoEncontradaException("Entidade não encontrada"));
+        EmpresaEntity empresa = buscarEntidade(id);
+
+        if (empresaRepository.existsByCnpjAndIdNot(empresaRequestDto.cnpj(), id)) {
+            throw new RegraDeNegocioException("CNPJ já cadastrado");
+        }
 
         empresa.setNome(empresaRequestDto.nome());
         empresa.setCnpj(empresaRequestDto.cnpj());
@@ -55,11 +67,17 @@ public class EmpresaService {
     }
 
     public void deletar(Long id) {
-        empresaRepository.deleteById(id);
+        EmpresaEntity empresa = buscarEntidade(id);
+
+        if (vagaRepository.existsByEmpresaId(id)) {
+            throw new RegraDeNegocioException("Empresa possui vagas e não pode ser removida");
+        }
+
+        empresaRepository.delete(empresa);
     }
 
     public List<VagaResponseDto> listarVagas(Long id) {
-        if (!vagaRepository.existsById(id)) {
+        if (!empresaRepository.existsById(id)) {
             throw new EntidadeNaoEncontradaException("Empresa não encontrada");
         }
 
@@ -67,5 +85,9 @@ public class EmpresaService {
                 .stream()
                 .map(VagaResponseDto::fromEntity)
                 .toList();
+    }
+
+    private EmpresaEntity buscarEntidade(Long id) {
+        return empresaRepository.findById(id).orElseThrow(() -> new EntidadeNaoEncontradaException("Empresa não encontrada"));
     }
 }

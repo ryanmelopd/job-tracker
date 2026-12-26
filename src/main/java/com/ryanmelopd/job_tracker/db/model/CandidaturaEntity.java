@@ -1,22 +1,21 @@
 package com.ryanmelopd.job_tracker.db.model;
 
-import com.ryanmelopd.job_tracker.db.model.enums.Status;
+import com.ryanmelopd.job_tracker.db.model.enums.StatusCandidatura;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "candidatura")
+@Table(name = "candidatura", uniqueConstraints = @UniqueConstraint(columnNames = {"candidato_id", "vaga_id"}))
 @NoArgsConstructor
 @AllArgsConstructor
 @Setter
 @Getter
+@Builder
+@Valid
 public class CandidaturaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,10 +23,14 @@ public class CandidaturaEntity {
     @ManyToOne
     @JoinColumn(name = "candidato_id", nullable = false)
     @NotNull
-    CandidatoEntity candidatura;
-    @NotNull @NotBlank
-    private LocalDate dataCandidatura;
+    private CandidatoEntity candidato;
+    @ManyToOne
+    @JoinColumn(name = "vaga_id", nullable = false)
     @NotNull
-    private Status status;
+    private VagaEntity vaga;
+    @NotNull
+    private LocalDate dataCandidatura;
+    @NotNull @Enumerated(EnumType.STRING)
+    private StatusCandidatura status;
     private String observacoes;
 }

@@ -9,6 +9,7 @@ import java.util.List;
 
 @Repository
 public interface VagaRepository extends JpaRepository<CandidatoEntity, Long> {
-
     List<VagaEntity> findByEmpresaId(Long empresaId);
+
+    boolean existsByEmpresaId(Long empresaId);
 }

@@ -32,6 +32,6 @@ public class EmpresaEntity {
     private String cidade;
     @NotBlank
     private String setor;
-    @OneToMany(mappedBy = "vaga")
+    @OneToMany(mappedBy = "empresa")
     private List<VagaEntity> vagas;
 }
