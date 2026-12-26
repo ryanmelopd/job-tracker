@@ -14,7 +14,8 @@ public record VagaResponseDto(
         Modalidade modalidade,
         Nivel nivel,
         Status status,
-        LocalDate dataPublicacao
+        LocalDate dataPublicacao,
+        Long empresaId
 ) {
 
     public static VagaResponseDto fromEntity(VagaEntity vaga) {
@@ -25,7 +26,8 @@ public record VagaResponseDto(
                 vaga.getModalidade(),
                 vaga.getNivel(),
                 vaga.getStatus(),
-                vaga.getDataPublicacao()
+                vaga.getDataPublicacao(),
+                vaga.getEmpresa().getId()
         );
     }
 }
